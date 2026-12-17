@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signUp } from "@/lib/auth-client";
-import { Header } from "@/components/Header";
+import Link from "next/link";
+import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/Button";
 import styles from "../auth.module.css";
 
@@ -34,14 +35,9 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="page-frame">
-      <Header home="/" showThemeToggle={false}>
-        <Button variant="text" href="/sign-in">Sign in</Button>
-      </Header>
-
-      <main className={styles.main}>
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <h1 className={`display ${styles.title}`}>Create your account.</h1>
+    <AuthShell>
+      <form className={styles.form} onSubmit={handleSubmit}>
+          <h1 className={styles.title}>Create an account</h1>
 
           {error && <p className={styles.error} role="alert">{error}</p>}
 
@@ -87,8 +83,10 @@ export default function SignUpPage() {
           <Button type="submit" size="lg" block className={styles.submit} disabled={loading}>
             {loading ? "Creating account…" : "Create account"}
           </Button>
-        </form>
-      </main>
-    </div>
+          <p className={styles.switch}>
+            Already have an account? <Link href="/sign-in">Sign in</Link>
+          </p>
+      </form>
+    </AuthShell>
   );
 }

@@ -1,9 +1,4 @@
-.main {
-  padding: clamp(3rem, 8vw, 6rem) 0 var(--space-24);
-}
-
 .form {
-  max-width: 25rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -11,8 +6,11 @@
 
 .title {
   margin-bottom: var(--space-3);
-  font-size: var(--text-title);
-  line-height: 1;
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .field {
@@ -35,11 +33,12 @@
   background: var(--color-field);
   font-size: var(--text-base);
   outline: none;
-  transition: border-color var(--ease-default);
+  transition: border-color var(--ease-default), box-shadow var(--ease-default);
 }
 
 .input:focus {
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-mark);
 }
 
 .submit {
@@ -50,4 +49,19 @@
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--color-danger);
+}
+
+.switch {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-quiet);
+}
+
+.switch a {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.switch a:hover {
+  text-decoration: underline;
 }

@@ -11,6 +11,9 @@
   --color-on-accent: #f4f4f2;
   --color-mark: #dce4f7;
   --color-danger: #a3352a;
+  /* Frosted glass over the sign-in ink: mostly paper, a little see-through. */
+  --color-glass: rgba(244, 244, 242, 0.86);
+  --color-glass-edge: rgba(255, 255, 255, 0.55);
 
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-geist), system-ui, sans-serif;
@@ -58,4 +61,6 @@
   --color-on-accent: #0e1526;
   --color-mark: #1e2d57;
   --color-danger: #f0998d;
+  --color-glass: rgba(14, 21, 38, 0.72);
+  --color-glass-edge: rgba(255, 255, 255, 0.08);
 }
