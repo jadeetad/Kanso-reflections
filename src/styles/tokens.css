@@ -1,15 +1,15 @@
 :root,
 [data-theme="light"] {
   /* Paper and ink: an off-white page with dark blue ink.
-     One terracotta accent, used only for actions and highlights. */
+     A deeper, richer blue for actions and highlights. */
   --color-paper: #f4f4f2;
   --color-ink: #15213b;
   --color-quiet: #5b6578;
   --color-line: #dfe1e6;
   --color-field: #ffffff;
-  --color-accent: #c0532f;
+  --color-accent: #1d3b8c;
   --color-on-accent: #f4f4f2;
-  --color-mark: #f5ddd3;
+  --color-mark: #dce4f7;
   --color-danger: #a3352a;
 
   --font-serif: var(--font-newsreader), Georgia, serif;
@@ -54,8 +54,8 @@
   --color-quiet: #98a2b6;
   --color-line: #1f2a40;
   --color-field: #131c31;
-  --color-accent: #e8805c;
+  --color-accent: #8faef0;
   --color-on-accent: #0e1526;
-  --color-mark: #3a2420;
+  --color-mark: #1e2d57;
   --color-danger: #f0998d;
 }

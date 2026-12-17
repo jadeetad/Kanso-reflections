@@ -15,10 +15,9 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export default function HomePage() {
   const router = useRouter();
   const { data: entries } = trpc.entries.list.useQuery();
-  const [promptIndex, setPromptIndex] = useState(0);
   const [now] = useState(() => Date.now());
 
-  const prompt = WRITING_PROMPTS[promptIndex % WRITING_PROMPTS.length];
+  const prompt = WRITING_PROMPTS[0];
   const recentEntries = (entries ?? []).filter(function(e) {
     return e.createdAt && new Date(e.createdAt).getTime() >= now - WEEK_MS;
   });
@@ -41,13 +40,10 @@ export default function HomePage() {
 
       <main className={styles.main}>
         <p className={styles.date} suppressHydrationWarning>{today}</p>
-        <h1 className={`display ${styles.prompt}`} aria-live="polite">{prompt}</h1>
+        <h1 className={`display ${styles.prompt}`}>{prompt}</h1>
         <div className={styles.actions}>
           <Button size="lg" href={"/write?prompt=" + encodeURIComponent(prompt)}>
             Start writing
-          </Button>
-          <Button variant="text" onClick={() => setPromptIndex(promptIndex + 1)}>
-            Another question
           </Button>
         </div>
 
