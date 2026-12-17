@@ -7,7 +7,7 @@ import styles from "./AuthShell.module.css";
 
 /**
  * Split layout for the landing, sign-in and sign-up pages.
- * Slowly drifting ink fills the whole screen; the left half shows it
+ * Slowly drifting ink fills the whole screen; the left half shows it and the wordmark
  * clearly, the right half is a frosted glass pane holding the content.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -23,7 +23,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
       <aside className={styles.panel}>
         <Link href="/" className={styles.wordmark}>kansō</Link>
-        <p className={styles.tagline}>Interactive notes.</p>
       </aside>
 
       <main className={styles.content}>

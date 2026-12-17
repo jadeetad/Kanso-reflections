@@ -58,7 +58,7 @@ mark {
   background: var(--color-mark);
   color: inherit;
   padding: 0 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 /* The page frame every screen sits in. */

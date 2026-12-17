@@ -104,7 +104,7 @@
   }
 }
 
-/* ── left: wordmark and tagline over the clear ink ── */
+/* ── left: wordmark over the clear ink ── */
 
 .panel {
   display: flex;
@@ -121,16 +121,6 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
-}
-
-.tagline {
-  max-width: 10ch;
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  font-weight: 300;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  font-variation-settings: "opsz" 72;
 }
 
 /* ── right: a frosted glass pane holding the content ── */
@@ -161,11 +151,6 @@
 
   .panel {
     min-height: 14rem;
-  }
-
-  .tagline {
-    max-width: none;
-    font-size: 2.5rem;
   }
 
   .content {

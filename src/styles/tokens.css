@@ -1,18 +1,19 @@
 :root,
 [data-theme="light"] {
-  /* Paper and ink: an off-white page with dark blue ink.
+  /* Paper and ink: a white page with dark blue ink.
      A deeper, richer blue for actions and highlights. */
-  --color-paper: #f4f4f2;
+  --color-paper: #ffffff;
   --color-ink: #15213b;
   --color-quiet: #5b6578;
   --color-line: #dfe1e6;
-  --color-field: #ffffff;
+  --color-field: transparent;
   --color-accent: #1d3b8c;
-  --color-on-accent: #f4f4f2;
+  --color-on-accent: #ffffff;
   --color-mark: #dce4f7;
   --color-danger: #a3352a;
+
   /* Frosted glass over the sign-in ink: mostly paper, a little see-through. */
-  --color-glass: rgba(244, 244, 242, 0.86);
+  --color-glass: rgba(255, 255, 255, 0.86);
   --color-glass-edge: rgba(255, 255, 255, 0.55);
 
   --font-serif: var(--font-newsreader), Georgia, serif;
@@ -46,7 +47,7 @@
   --page-max: 70rem;
   --page-gutter: clamp(1.25rem, 5vw, 3.5rem);
 
-  --radius: 3px;
+  --radius: 10px;
 
   --ease-default: 0.15s ease;
 }
@@ -56,7 +57,7 @@
   --color-ink: #e6e9f0;
   --color-quiet: #98a2b6;
   --color-line: #1f2a40;
-  --color-field: #131c31;
+  --color-field: transparent;
   --color-accent: #8faef0;
   --color-on-accent: #0e1526;
   --color-mark: #1e2d57;
