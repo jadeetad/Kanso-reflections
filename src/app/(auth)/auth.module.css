@@ -1,0 +1,53 @@
+.main {
+  padding: clamp(3rem, 8vw, 6rem) 0 var(--space-24);
+}
+
+.form {
+  max-width: 25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-field);
+  font-size: var(--text-base);
+  outline: none;
+  transition: border-color var(--ease-default);
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+.submit {
+  margin-top: var(--space-2);
+}
+
+.error {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-danger);
+}

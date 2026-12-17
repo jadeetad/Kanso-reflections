@@ -1,6 +1,6 @@
 export const WRITING_PROMPTS = [
+  "What weighed heaviest on your mind today?",
   "What are you not saying?",
-  "What did today ask of you?",
   "What are you carrying that isn't yours?",
   "What would you tell yourself from a year ago?",
   "What are you pretending not to know?",

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signUp } from "@/lib/auth-client";
-import Link from "next/link";
-import styles from "./sign-up.module.css";
+import { Header } from "@/components/Header";
+import { Button } from "@/components/Button";
+import styles from "../auth.module.css";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -14,74 +15,80 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit() {
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
     setError("");
     setLoading(true);
-    const result = await signUp.email({ name, email, password });
-    if (result.error) {
-      setError(result.error.message ?? "Sign up failed.");
+    try {
+      const result = await signUp.email({ name, email, password });
+      if (result.error) {
+        setError(result.error.message ?? "Couldn't create the account. Check your details and try again.");
+        setLoading(false);
+        return;
+      }
+      router.push("/onboarding");
+    } catch {
+      setError("Couldn't reach Kansō. Check your connection and try again.");
       setLoading(false);
-      return;
     }
-    router.push("/onboarding");
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <h1 className={styles.title}>Kansō</h1>
-        <p className={styles.subtitle}>Create your space.</p>
+    <div className="page-frame">
+      <Header home="/" showThemeToggle={false}>
+        <Button variant="text" href="/sign-in">Sign in</Button>
+      </Header>
 
-        {error && <p className={styles.error}>{error}</p>}
+      <main className={styles.main}>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <h1 className={`display ${styles.title}`}>Create your account.</h1>
 
-        <div className={styles.field}>
-          <label className={styles.label}>Name</label>
-          <input
-            className={styles.input}
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-          />
-        </div>
+          {error && <p className={styles.error} role="alert">{error}</p>}
 
-        <div className={styles.field}>
-          <label className={styles.label}>Email</label>
-          <input
-            className={styles.input}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-        </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="name">Name</label>
+            <input
+              id="name"
+              className={styles.input}
+              type="text"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
 
-        <div className={styles.field}>
-          <label className={styles.label}>Password</label>
-          <input
-            className={styles.input}
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-          />
-        </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="email">Email</label>
+            <input
+              id="email"
+              className={styles.input}
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
 
-        <button
-          className={styles.button}
-          onClick={handleSubmit}
-          disabled={loading}
-        >
-          {loading ? "Creating account..." : "Create account"}
-        </button>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="password">Password</label>
+            <input
+              id="password"
+              className={styles.input}
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
 
-        <p className={styles.footer}>
-          Already have an account?{" "}
-          <Link href="/sign-in" className={styles.link}>
-            Sign in
-          </Link>
-        </p>
-      </div>
+          <Button type="submit" size="lg" block className={styles.submit} disabled={loading}>
+            {loading ? "Creating account…" : "Create account"}
+          </Button>
+        </form>
+      </main>
     </div>
   );
 }

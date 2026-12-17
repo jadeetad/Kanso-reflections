@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { router, protectedProcedure } from "./index";
 import { reflections } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { generateReflection } from "@/lib/gemini";
 import { reflectionRatelimit } from "@/lib/ratelimit";
 import { TRPCError } from "@trpc/server";
@@ -53,6 +53,7 @@ export const reflectionsRouter = router({
       return ctx.db
         .select()
         .from(reflections)
-        .where(eq(reflections.entryId, input.entryId));
+        .where(eq(reflections.entryId, input.entryId))
+        .orderBy(desc(reflections.createdAt));
     }),
 });

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { router, protectedProcedure } from "./index";
 import { entries } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export const entriesRouter = router({
   create: protectedProcedure
@@ -19,6 +19,23 @@ export const entriesRouter = router({
         userId: ctx.session.user.id,
         ...input,
       }).returning();
+      return entry;
+    }),
+
+  update: protectedProcedure
+    .input(z.object({
+      id: z.string(),
+      text: z.string().min(1),
+      wordCount: z.number(),
+      lineCount: z.number(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const { id, ...values } = input;
+      const [entry] = await ctx.db
+        .update(entries)
+        .set(values)
+        .where(and(eq(entries.id, id), eq(entries.userId, ctx.session.user.id)))
+        .returning();
       return entry;
     }),
 

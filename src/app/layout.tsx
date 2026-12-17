@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
-import { Lora, Inter } from "next/font/google";
+import { Newsreader, Geist } from "next/font/google";
 import { Providers } from "./providers";
 import "@/styles/globals.css";
 
-const lora = Lora({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-lora",
+  variable: "--font-newsreader",
   display: "swap",
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist",
   display: "swap",
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Kanso",
-  description: "A quiet place to write.",
+  title: "Kansō",
+  description: "Interactive notes.",
 };
 
 export default function RootLayout({
@@ -30,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${lora.variable} ${inter.variable}`}>
+      <body className={`${newsreader.variable} ${geist.variable}`}>
         <Providers>{children}</Providers>
       </body>
     </html>

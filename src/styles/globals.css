@@ -13,18 +13,16 @@ html {
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-fg);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.6;
-  transition: background-color var(--ease-soft), color var(--ease-soft);
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 a {
@@ -36,48 +34,55 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  color: inherit;
   font-family: inherit;
 }
 
 input, textarea {
   font-family: inherit;
   font-size: inherit;
+  color: inherit;
 }
 
 ::selection {
-  background: var(--color-jade-light);
-  color: var(--color-jade-dark);
+  background: var(--color-mark);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-jade);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-/* Liquid glass utility */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+
+mark {
+  background: var(--color-mark);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
-.glass-button {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px) saturate(1.4);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  transition: all var(--ease-soft);
+/* The page frame every screen sits in. */
+.page-frame {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
 }
 
-.glass-button:hover {
-  background: rgba(61, 122, 101, 0.15);
-  border-color: var(--color-jade);
-  box-shadow: 0 6px 32px rgba(61, 122, 101, 0.15);
-  transform: translateY(-1px);
+/* Large light serif used for each screen's one statement. */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 72;
 }
 
-[data-theme="dark"] .glass-button:hover {
-  background: rgba(95, 168, 138, 0.12);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

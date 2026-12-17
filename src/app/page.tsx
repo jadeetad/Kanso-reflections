@@ -1,37 +1,31 @@
 ﻿"use client";
 
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { Header } from "@/components/Header";
+import { Button } from "@/components/Button";
 import styles from "./page.module.css";
 
-export default function SplashPage() {
-  const router = useRouter();
-
+export default function LandingPage() {
   return (
-    <div className={styles.page}>
-      <motion.div
-        className={styles.content}
-        initial={{ opacity: 0, y: 24 }}
+    <div className="page-frame">
+      <Header home="/" showThemeToggle={false} />
+
+      <motion.main
+        className={styles.main}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.7, ease: [0.2, 0, 0, 1] }}
       >
-        <h1 className={styles.title}>Kanso</h1>
-        <p className={styles.tagline}>A quiet place to write.</p>
+        <h1 className={`display ${styles.title}`}>Interactive notes.</h1>
+        <p className={styles.lede}>
+          Write freely. Kansō reads what you wrote and reflects back what it
+          notices: the patterns, the tensions, the things left unsaid.
+        </p>
         <div className={styles.actions}>
-          <button
-            className={`${styles.primary} glass-button`}
-            onClick={() => router.push("/sign-up")}
-          >
-            Begin
-          </button>
-          <button
-            className={styles.secondary}
-            onClick={() => router.push("/sign-in")}
-          >
-            Sign in
-          </button>
+          <Button size="lg" href="/sign-up">Create an account</Button>
+          <Button variant="secondary" size="lg" href="/sign-in">Sign in</Button>
         </div>
-      </motion.div>
+      </motion.main>
     </div>
   );
 }

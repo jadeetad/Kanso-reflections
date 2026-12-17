@@ -1,57 +1,51 @@
 ﻿"use client";
 
 import { use, useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { trpc } from "@/app/providers";
+import { Header } from "@/components/Header";
+import { Button } from "@/components/Button";
+import { quotedPhrases, highlightPhrases } from "@/lib/highlight";
 import styles from "./reflection.module.css";
 
 export default function ReflectionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter();
   const [responded, setResponded] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [streamedText, setStreamedText] = useState("");
   const [editText, setEditText] = useState<string | null>(null);
 
-const { data: entries } = trpc.entries.list.useQuery();
-const currentEntry = entries?.find((e) => e.id === id);
-const { data: reflections, refetch } = trpc.reflections.getByEntry.useQuery(
+  const { data: entries } = trpc.entries.list.useQuery();
+  const currentEntry = entries?.find((e) => e.id === id);
+  const { data: reflections, refetch } = trpc.reflections.getByEntry.useQuery(
     { entryId: id },
     { enabled: !!id }
   );
 
+  const utils = trpc.useUtils();
   const respondToReflection = trpc.reflections.respond.useMutation();
-  const createEntry = trpc.entries.create.useMutation({
-    onSuccess: function(entry) {
-      router.push("/reflection/" + entry.id);
-    }
-  });
+  const updateEntry = trpc.entries.update.useMutation();
 
   const reflection = reflections?.[0];
   const displayText = streamedText || reflection?.text || "";
-
-  function handleEntryClick() {
-    if (editText === null) {
-      setEditText(currentEntry?.text ?? "");
-    }
-  }
+  const busy = streaming || updateEntry.isPending;
 
   async function handleReflect() {
     const textToUse = editText !== null ? editText : currentEntry?.text;
     if (!textToUse) return;
 
     if (editText !== null && editText !== currentEntry?.text) {
-      const wordCount = editText.trim().split(/\s+/).length;
-      await createEntry.mutateAsync({
+      if (editText.trim().length === 0) return;
+      await updateEntry.mutateAsync({
+        id,
         text: editText,
-        wordCount,
+        wordCount: editText.trim().split(/\s+/).length,
         lineCount: editText.split("\n").length,
-        durationMs: 0,
       });
-      return;
+      await utils.entries.list.invalidate();
     }
+    setEditText(null);
+    setResponded(false);
 
     setStreaming(true);
     setStreamedText("");
@@ -64,8 +58,8 @@ const { data: reflections, refetch } = trpc.reflections.getByEntry.useQuery(
       if (!res.ok) {
         const text = await res.text();
         setStreamedText(text === "Rate limit exceeded"
-          ? "You have reached your daily reflection limit. Come back tomorrow."
-          : "Something went wrong. Please try again.");
+          ? "You've used today's readings. You can ask for another tomorrow."
+          : "The reading didn't come through. Try again in a moment.");
         setStreaming(false);
         return;
       }
@@ -79,10 +73,10 @@ const { data: reflections, refetch } = trpc.reflections.getByEntry.useQuery(
         fullText += decoder.decode(value, { stream: true });
       }
       setStreamedText(fullText);
-      refetch();
+      await refetch();
     } catch (e) {
       console.error(e);
-      setStreamedText("Something went wrong. Please try again.");
+      setStreamedText("The reading didn't come through. Try again in a moment.");
     } finally {
       setStreaming(false);
     }
@@ -94,106 +88,110 @@ const { data: reflections, refetch } = trpc.reflections.getByEntry.useQuery(
     setResponded(true);
   }
 
+  const phrases = displayText ? quotedPhrases(displayText) : [];
+  const answered = responded || reflection?.reviewed;
+
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <button className={styles.back} onClick={() => router.push("/home")}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"/>
-            <polyline points="12 19 5 12 12 5"/>
-          </svg>
-          home
-        </button>
-      </header>
+    <div className="page-frame">
+      <Header>
+        <Button variant="text" href="/archive">Your writing</Button>
+      </Header>
 
       <main className={styles.main}>
-        {currentEntry && (
-          <motion.div
-            className={styles.entry}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            onClick={handleEntryClick}
-            title="click to edit"
-          >
-            {editText !== null ? (
-              <textarea
-                className={styles.inlineEdit}
-                value={editText}
-                onChange={function(e) { setEditText(e.target.value); }}
-                autoFocus
-                onClick={function(e) { e.stopPropagation(); }}
-              />
-            ) : (
-              <p className={styles.entryText}>{currentEntry.text}</p>
-            )}
-            {editText === null && (
-              <span className={styles.editHint}>click to edit</span>
-            )}
-          </motion.div>
-        )}
-
-        <div className={styles.divider} />
-
-        <motion.button
-          className={styles.reflectButton}
-          onClick={handleReflect}
-          disabled={streaming || createEntry.isPending}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-        >
-          {createEntry.isPending ? "saving..." : streaming ? "reflecting..." : editText !== null && editText !== currentEntry?.text ? "save and re-reflect" : "request a reflection"}
-        </motion.button>
-
-        {streaming && !streamedText && (
-          <motion.p
-            className={styles.thinking}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            sitting with your words...
-          </motion.p>
-        )}
-
-        {displayText && (
-          <motion.div
-            className={styles.reflectionBlock}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <div className={styles.reflectionText}>
-              <ReactMarkdown
-                components={{
-                  strong: function({ children }) {
-                    return <span className={styles.sectionHeading}>{children}</span>;
-                  },
-                  p: function({ children }) {
-                    return <p className={styles.sectionBody}>{children}</p>;
-                  },
-                }}
-              >
-                {displayText}
-              </ReactMarkdown>
-            </div>
-
-            {!streaming && !responded && !reflection?.reviewed && reflection && (
-              <div className={styles.responseRow}>
-                <button className={styles.resonates} onClick={() => handleRespond("resonates")}>
-                  this resonates
-                </button>
-                <button className={styles.missed} onClick={() => handleRespond("missed")}>
-                  missed the mark
-                </button>
+        <article className={styles.entry}>
+          {currentEntry && (
+            <>
+              <div className={styles.meta}>
+                <span>
+                  {new Date(currentEntry.createdAt!).toLocaleDateString("en-GB", {
+                    day: "numeric", month: "long", year: "numeric",
+                  })}
+                </span>
+                <span>{currentEntry.wordCount} words</span>
               </div>
-            )}
 
-            {(responded || reflection?.reviewed) && (
-              <p className={styles.thanks}>thank you for the feedback.</p>
-            )}
-          </motion.div>
-        )}
+              {editText !== null ? (
+                <>
+                  <label htmlFor="edit-entry" className="visually-hidden">Edit your entry</label>
+                  <textarea
+                    id="edit-entry"
+                    className={styles.editor}
+                    value={editText}
+                    onChange={function(e) { setEditText(e.target.value); }}
+                    autoFocus
+                  />
+                  <div className={styles.editActions}>
+                    <Button onClick={handleReflect} disabled={busy}>
+                      {updateEntry.isPending ? "Saving…" : "Save and read again"}
+                    </Button>
+                    <Button variant="text" onClick={() => setEditText(null)}>Cancel</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className={styles.entryText}>
+                    {highlightPhrases(currentEntry.text, phrases)}
+                  </p>
+                  <Button variant="text" onClick={() => setEditText(currentEntry.text)} disabled={busy}>
+                    Edit entry
+                  </Button>
+                </>
+              )}
+            </>
+          )}
+        </article>
+
+        <section className={styles.reading} aria-live="polite">
+          <h1 className={`display ${styles.title}`}>A close reading</h1>
+
+          {streaming && (
+            <p className={styles.status}>Reading closely…</p>
+          )}
+
+          {!streaming && !displayText && (
+            <div className={styles.emptyReading}>
+              <p className={styles.status}>Kansō hasn&apos;t read this entry yet.</p>
+              <Button size="lg" onClick={handleReflect} disabled={busy || !currentEntry}>
+                Read this entry
+              </Button>
+            </div>
+          )}
+
+          {!streaming && displayText && (
+            <>
+              <div className={styles.sections}>
+                <ReactMarkdown
+                  components={{
+                    strong: function({ children }) {
+                      return <span className={styles.sectionHeading}>{children}</span>;
+                    },
+                    p: function({ children }) {
+                      return <p className={styles.sectionBody}>{children}</p>;
+                    },
+                  }}
+                >
+                  {displayText}
+                </ReactMarkdown>
+              </div>
+
+              <div className={styles.footer}>
+                {reflection && !answered && (
+                  <>
+                    <span className={styles.question}>Did this reading land?</span>
+                    <Button variant="secondary" onClick={() => handleRespond("resonates")}>Yes</Button>
+                    <Button variant="secondary" onClick={() => handleRespond("missed")}>Not quite</Button>
+                  </>
+                )}
+                {reflection && answered && (
+                  <span className={styles.question}>Thanks. That helps the next reading.</span>
+                )}
+                <Button variant="text" className={styles.again} onClick={handleReflect} disabled={busy}>
+                  Read it again
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
       </main>
     </div>
   );
